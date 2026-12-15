@@ -36,24 +36,28 @@ def solve(n, m, body):
 
     parent = list(range(n))
     size = [1] * n
+    par = parent  # local aliases keep the hot scan off attribute lookups
+    sz = size
     total = 0
     taken = 0
     need = n - 1
 
     for w, u, v in edges:
+        if u == v:
+            continue  # a loop can never join two components
         ru = u
-        while parent[ru] != ru:
-            parent[ru] = parent[parent[ru]]
-            ru = parent[ru]
+        while par[ru] != ru:
+            par[ru] = par[par[ru]]
+            ru = par[ru]
         rv = v
-        while parent[rv] != rv:
-            parent[rv] = parent[parent[rv]]
-            rv = parent[rv]
+        while par[rv] != rv:
+            par[rv] = par[par[rv]]
+            rv = par[rv]
         if ru != rv:
-            if size[ru] < size[rv]:
+            if sz[ru] < sz[rv]:
                 ru, rv = rv, ru
-            parent[rv] = ru
-            size[ru] += size[rv]
+            par[rv] = ru
+            sz[ru] += sz[rv]
             total += w
             taken += 1
             if taken == need:
